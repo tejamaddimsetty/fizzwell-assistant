@@ -39,6 +39,23 @@ Ask a performance question in plain English. You get the number, its period and 
 - `credit balance is too low`: add credit in the Console under Billing.
 - Broken install: `rm -rf .venv` and run again.
 
+## How it works
+```mermaid
+flowchart TD
+    Q["Your question<br/>CLI, web page or Claude Desktop"] --> A["Agent loop (agent.py)<br/>Claude picks the next tool"]
+    A -->|tool call| S["MCP server (server.py)<br/>4 read-only tools"]
+    S --> D["Read-only data layer<br/>clean views, metrics, caveats"]
+    D -->|rows + caveats, up to 12 rounds| A
+    A -->|final JSON| R["Structured answer<br/>number, method, notes, caveats"]
+```
+Inside every tool call:
+```mermaid
+flowchart LR
+    T["Raw tables<br/>opened read-only"] --> V["views.sql<br/>dedupe, filter, GBP"]
+    V --> M["get_metric or run_sql<br/>defined maths"]
+    M --> I["issues.py<br/>attach caveats by scope"]
+```
+
 ## Design
 - **MCP server** (`src/fizz/server.py`) with four read-only tools:
   - `describe_data`: what exists in the data.
@@ -67,8 +84,11 @@ Ask a performance question in plain English. You get the number, its period and 
 What surfaced along the way: the 8 Sep "exact" duplicates aren't exact; 12 US orders are labelled GBP; SUMMER20 ran to 22 Aug, not 20 Aug. Q5's premise is wrong (August was the outlier), and so is Q9's (no market hit 3.0).
 
 ## Next steps
-- A checker pass: a second, cheaper model reviews each draft answer against the rules before it's returned.
-- Recording of real questions and their answers, to grow the test set.
-- A weekly-report mode built on `weekly-report-template.md`.
+- **Checker pass:** a second, cheaper model reviews each draft against the rules (premise check, caveats carried, no recommendation beyond the data) before it is returned.
+- **Stronger evals:** run each question several times to measure variance, add exact-figure checks to the unseen set, and grow it from real questions logged with their answers.
+- **Notes retrieval:** swap the keyword search for embeddings once the notes outgrow the prompt.
+- **Data-quality monitors:** turn the `issues.py` findings (duplicate loads, missing connector days, wrong currency) into scheduled checks that alert Growth Analytics.
+- **Weekly-report mode** built on `weekly-report-template.md`.
+- **Hosting:** run the MCP server centrally so the team can use it from Claude Desktop without a local copy.
 
 Time spent: 45 minutes.

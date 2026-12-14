@@ -32,11 +32,13 @@ flowchart LR
 2. 23 offline tests: every metric against those numbers, the write guards, caveat triggers, and the full MCP loop with a scripted model.
 3. Live evals score figures, notes cited, caveats and verdicts: **10/10** brief questions, **15/15** unseen (out-of-range dates, missing data, wrong premises, a delete request).
 
+**Baseline** (`./run.sh eval golden baseline`): the same model and notes with one SQL tool on the raw tables, and no views, metric code or caveat code, scored **9/10** and **14/15**. Both misses were wording rather than wrong numbers. So on these questions the model alone is strong; it even spotted the non-exact duplicates. The value of the extra layer is that it does the same thing every time: fixed definitions, figures you can audit, and caveats that can't be skipped. Proving that needs repeated runs (next steps).
+
 Found along the way: the 8 Sep "exact" duplicate spend rows aren't exact; 12 US orders are labelled GBP; SUMMER20 ran to 22 Aug, not 20 Aug.
 
 ## Next steps
 - A checker pass: a cheaper second model reviews each draft against the rules.
-- Repeated runs per question to measure variance, and exact-figure checks on the unseen set.
+- Repeated runs per question, assistant vs baseline, to measure consistency; exact-figure checks on the unseen set.
 - Scheduled data-quality checks built from `issues.py` that alert Growth Analytics.
 
 Time spent: 45 minutes.

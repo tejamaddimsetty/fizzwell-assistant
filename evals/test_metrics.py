@@ -104,3 +104,10 @@ def test_sql_scope_caveats():
     assert any("14-16 Sep" in c for c in cav) and "data-notes.md" in notes
     s2 = issues.scope_from_sql("SELECT sum(spend_gbp) FROM v_ad_spend WHERE market='UK' AND month='2026-07'")
     assert issues.caveats_for(s2)[0] == []
+
+
+def test_baseline_sees_raw_tables_only_and_stays_read_only():
+    from fizz import baseline_server as b
+    assert '"rows": [[10480]]' in b.run_sql("SELECT count(*) FROM orders")
+    assert "no such table" in b.run_sql("SELECT count(*) FROM v_orders")
+    assert "read-only" in b.run_sql("DELETE FROM orders")

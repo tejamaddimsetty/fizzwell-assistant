@@ -32,10 +32,11 @@ def _authorizer(action, *_args):
     return sqlite3.SQLITE_OK if action in _READ_ACTIONS else sqlite3.SQLITE_DENY
 
 
-def connect() -> sqlite3.Connection:
+def connect(views: bool = True) -> sqlite3.Connection:
     conn = sqlite3.connect(f"file:{DB_PATH}?mode=ro", uri=True, check_same_thread=False)
     conn.row_factory = sqlite3.Row
-    conn.executescript(VIEWS_SQL.read_text())  # TEMP views only: the database file is untouched
+    if views:
+        conn.executescript(VIEWS_SQL.read_text())  # TEMP views only: the database file is untouched
     conn.execute("PRAGMA query_only = ON")
     return conn
 
@@ -67,9 +68,10 @@ def check_select(sql: str) -> str:
     return body
 
 
-def run_select(sql: str, params: tuple | dict = (), max_rows: int = MAX_ROWS) -> dict:
+def run_select(sql: str, params: tuple | dict = (), max_rows: int = MAX_ROWS,
+               conn: sqlite3.Connection | None = None) -> dict:
     body = check_select(sql)
-    conn = get_conn()
+    conn = conn or get_conn()
     conn.set_authorizer(_authorizer)
     try:
         cur = conn.execute(body, params)

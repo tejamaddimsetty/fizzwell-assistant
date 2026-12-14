@@ -50,11 +50,12 @@ def score(case: dict, a: agent.Answer) -> dict[str, bool]:
 
 def main() -> None:
     which = sys.argv[1] if len(sys.argv) > 1 else "golden"
+    baseline = len(sys.argv) > 2 and sys.argv[2] == "baseline"   # plain text-to-SQL, for comparison
     cases = yaml.safe_load((ROOT / "evals" / f"{which}.yaml").read_text())
     rows, details, total_cost, passed_all = [], [], 0.0, 0
     for c in cases:
         print(f"{c['id']}: {c['question'][:80]}", file=sys.stderr)
-        a = agent.ask(c["question"])
+        a = agent.ask(c["question"], baseline=baseline)
         total_cost += a.cost_usd
         checks = score(c, a)
         ok = all(checks.values())
@@ -65,9 +66,10 @@ def main() -> None:
         details.append(f"### {c['id']}. {c['question']}\n\n{a.to_markdown()}\n")
         print(f"   {'PASS' if ok else 'FAIL'} {failed}", file=sys.stderr)
     table = ["| id | result | checks | failed | tool calls | cost |", "|---|---|---|---|---|---|", *rows]
+    label = which + ("_baseline" if baseline else "")
     summary = f"**{passed_all}/{len(cases)} passed** · total cost ${total_cost:.2f} · model {agent.MODEL}"
-    out = ROOT / "evals" / f"results_{which}.md"
-    out.write_text(f"# Eval results: {which}\n\n{summary}\n\n" + "\n".join(table) + "\n\n---\n\n" + "\n---\n\n".join(details))
+    out = ROOT / "evals" / f"results_{label}.md"
+    out.write_text(f"# Eval results: {label}\n\n{summary}\n\n" + "\n".join(table) + "\n\n---\n\n" + "\n---\n\n".join(details))
     print("\n".join(table) + f"\n\n{summary}\nWrote {out}")
 
 

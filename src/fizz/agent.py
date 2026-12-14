@@ -142,7 +142,11 @@ def _fmt(v, unit: str) -> str:
     return f"{v:,.0f}" if float(v).is_integer() else f"{v:,}"
 
 
-def system_prompt() -> str:
+def system_prompt(baseline: bool = False) -> str:
+    if baseline:
+        from .baseline_server import schema
+        return (Path(__file__).with_name("baseline_prompt.md").read_text()
+                .replace("{SCHEMA}", schema()).replace("{NOTES}", notes.all_notes_text()))
     return Path(__file__).with_name("prompt.md").read_text().replace("{NOTES}", notes.all_notes_text())
 
 
@@ -153,12 +157,12 @@ def _cost(model: str, u: dict) -> float:
 
 
 async def ask_async(question: str, on_step: Callable[[Step], None] | None = None,
-                    model: str = MODEL, effort: str = EFFORT) -> Answer:
+                    model: str = MODEL, effort: str = EFFORT, baseline: bool = False) -> Answer:
     t0 = time.time()
     client = anthropic.AsyncAnthropic()
     usage = {"input_tokens": 0, "output_tokens": 0, "cache_creation_input_tokens": 0, "cache_read_input_tokens": 0}
     answer = Answer(question, None, model=model)
-    server = StdioServerParameters(command=sys.executable, args=["-m", "fizz.server"])
+    server = StdioServerParameters(command=sys.executable, args=["-m", "fizz.baseline_server" if baseline else "fizz.server"])
 
     try:
         async with stdio_client(server) as (read, write):
@@ -167,7 +171,7 @@ async def ask_async(question: str, on_step: Callable[[Step], None] | None = None
                 mcp_tools = (await mcp_session.list_tools()).tools
                 tools = [{"name": t.name, "description": t.description or "", "input_schema": t.input_schema}
                          for t in mcp_tools]
-                system = [{"type": "text", "text": system_prompt(), "cache_control": {"type": "ephemeral"}}]
+                system = [{"type": "text", "text": system_prompt(baseline), "cache_control": {"type": "ephemeral"}}]
                 messages: list[dict] = [{"role": "user", "content": question}]
 
                 for turn in range(MAX_TOOL_TURNS + 1):

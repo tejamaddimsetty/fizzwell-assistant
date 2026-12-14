@@ -4,7 +4,7 @@
 #   ./run.sh --all                                   the 10 brief questions -> answers.md
 #   ./run.sh ui                                      local web page (http://localhost:8501)
 #   ./run.sh test                                    metric tests (no API key needed)
-#   ./run.sh eval [golden|unseen]                    score the assistant against expected answers
+#   ./run.sh eval [golden|unseen] [baseline]         score the assistant (or the plain text-to-SQL baseline)
 #   ./run.sh server                                  the MCP server on stdio (for Claude Desktop etc.)
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -22,7 +22,7 @@ fi
 case "${1:-}" in
   ui)     exec .venv/bin/streamlit run src/fizz/ui.py ;;
   test)   exec .venv/bin/python -m pytest -q ;;
-  eval)   exec .venv/bin/python evals/run_evals.py "${2:-golden}" ;;
+  eval)   exec .venv/bin/python evals/run_evals.py "${2:-golden}" ${3:-} ;;
   server) exec .venv/bin/python -m fizz.server ;;
   *)      exec .venv/bin/fizz "$@" ;;
 esac

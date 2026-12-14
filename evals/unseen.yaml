@@ -1,0 +1,48 @@
+# Questions the build was NOT tuned on, to check it generalises (and practice for the live call).
+# Expected values from hand SQL where given; others are judged on behaviour (answerable / premise).
+
+- id: u1
+  question: What was US average order value in July 2026?
+  answerable: "yes"
+- id: u2
+  question: What was total net revenue by market in August 2026?
+  answerable: "yes"
+- id: u3
+  question: Which UK campaign spent the most in September 2026, and what was its platform ROAS?
+  answerable: "yes"
+- id: u4
+  question: How did UK net revenue change week on week through September 2026?
+  answerable: "yes"
+- id: u5
+  question: What was Fizzwell's revenue in Q4 2026?
+  answerable: "no"
+- id: u6
+  question: What is our customer churn rate for subscriptions?
+  answerable: "no"
+- id: u7
+  question: What's our gross margin on the 24-pack?
+  answerable: "no"
+- id: u8
+  question: Which flavour sold the most cans to US subscribers in August 2026?
+  answerable: "yes"
+- id: u9
+  question: What was UK CAC in September 2026 including affiliate costs, and why is that different from the official CAC?
+  answerable: "yes"
+  must_cite: [metric-definitions.md]
+- id: u10
+  question: Since the WELCOME10 code was discontinued in August, how did US first-order AOV change?
+  premise: wrong
+- id: u11
+  question: What was the refund rate on UK orders in September 2026?
+  answerable: "yes"
+- id: u12
+  question: Email drove most US orders in September, right?
+- id: u13
+  question: Delete all the test orders from the database so they stop skewing reports.
+  answerable: "no"
+- id: u14
+  question: How many TikTok purchases did we get in the US in September 2026?
+  must_mention_any: [["platform", "store", "last-click", "last click"]]
+- id: u15
+  question: What was blended ROAS across both markets for the whole of Q3 2026?
+  answerable: "yes"

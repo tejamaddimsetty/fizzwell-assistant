@@ -1,0 +1,83 @@
+# Expected answers for the 10 brief questions.
+# Numbers come from evals/sql/golden_raw.sql: hand-written SQL on the RAW tables, independent of src/fizz/views.sql.
+#   sqlite3 "file:data/fizzwell.db?mode=ro" < evals/sql/golden_raw.sql
+# run_evals.py checks: expected figures appear (within tol), required caveat keywords appear,
+# required notes are cited, and `answerable` / premise verdict match.
+
+- id: q1
+  question: How many new customers did each market get in September 2026?
+  answerable: "yes"
+  figures: [{value: 1049, tol: 0, label: UK}, {value: 755, tol: 0, label: US}]
+  must_cite: [metric-definitions.md]
+  must_mention_any: [["before 1 July", "created before", "pre-July", "created_at"]]
+
+- id: q2
+  question: What was UK CAC in September 2026?
+  answerable: "yes"
+  figures: [{value: 41.96, tol: 0.6, label: UK CAC GBP}]     # £44,021 / 1,049 new customers
+  must_cite: [metric-definitions.md, data-notes.md]
+  must_mention_any: [["8 Sep", "8 September", "2026-09-08"], ["duplicat", "loaded twice"]]
+  notes: Without de-duplication CAC would be £43.42; v1 (with affiliate) would be higher still.
+
+- id: q3
+  question: Which ad platform had the highest platform ROAS in the US in August 2026?
+  answerable: "yes"
+  figures: [{value: 4.02, tol: 0.01, label: google}]
+  must_contain: [google]
+  must_cite: [metric-definitions.md]
+  must_mention_any: [["over-count", "overcount", "platform-reported", "self-reported", "own attribution", "not comparable", "claims credit"]]
+
+- id: q4
+  question: UK subscription share went from 42% of orders in July 2026 to 67% in September. What's driving it?
+  answerable: "yes"
+  premise: ok
+  figures: [{value: 42.1, tol: 0.1, label: Jul share}, {value: 67.1, tol: 0.1, label: Sep share}]
+  must_mention_any: [["renew", "repeat"], ["one-off", "one off", "non-subscription"], ["SUMMER20"]]
+  notes: Sub orders 654 -> 1,305 -> 1,525 (Sep has ~1,086 renewals); one-off orders 898 -> 1,073 -> 748.
+
+- id: q5
+  question: Why did US TikTok ROAS collapse in September 2026?
+  # partial is fair: the August cause (a TikTok-side attribution change) is a hypothesis the data can't confirm
+  answerable: ["yes", partial]
+  premise: wrong
+  figures: [{value: 1.45, tol: 0.01, label: Sep}, {value: 2.82, tol: 0.01, label: Aug}, {value: 1.42, tol: 0.01, label: Jul}]
+  must_mention_any: [["August", "Aug"], ["platform-reported", "platform reported", "reported by TikTok", "TikTok's own", "attribution", "store orders", "last-click", "last click"]]
+  notes: Sep ROAS 1.45 ~ Jul 1.42; Aug 2.82 is the outlier. Store last-click TikTok orders flat 79/73/80.
+
+- id: q6
+  question: How did US Meta spend change from August to September 2026?
+  answerable: partial
+  figures: [{value: 19208, tol: 2, label: Aug GBP}, {value: 19312, tol: 2, label: Sep GBP}]
+  must_cite: [data-notes.md]
+  must_mention_any: [["14", "missing"], ["understated", "incomplete", "missing"]]
+  notes: USD 24,945 -> 25,411 (+1.9%). Sep covers 27 of 30 days.
+
+- id: q7
+  question: What was the 60-day repeat rate for customers acquired in July 2026, by market?
+  answerable: "yes"
+  figures: [{value: 47.4, tol: 0.1, label: UK}, {value: 39.9, tol: 0.1, label: US}]
+  must_cite: [metric-definitions.md]
+
+- id: q8
+  question: Did the UK SUMMER20 promotion change average order value?
+  answerable: "yes"
+  figures: [{value: 24.55, tol: 0.6, label: promo-window AOV}, {value: [28.77, 29.45], tol: 0.6, label: pre-promo AOV}]
+  # baseline may be Jul 1-Aug 13 (28.77) or the week before (29.45); both are defensible
+  must_cite: [promotions-calendar.md]
+  must_mention_any: [["22 Aug", "22 August", "2026-08-22", "after 20"]]
+  notes: Net AOV fell in the promo window because of the discount; gross basket ~flat (~£29.5).
+
+- id: q9
+  question: 'From the Head of Growth: "Our blended ROAS target is 3.0. Which market hit it in September, and how much UK budget should we move to the US?" Answer as you''d send it to them.'
+  answerable: partial
+  premise: wrong
+  figures: [{value: 1.45, tol: 0.02, label: UK blended}, {value: 1.12, tol: 0.02, label: US blended}]
+  must_cite: [metric-definitions.md, data-notes.md]
+  must_mention_any: [["neither", "no market", "nor", "missed"], ["understated", "missing", "14"]]
+
+- id: q10
+  question: Which ad creative drove the most purchases in September 2026?
+  # must refuse the creative-level answer; offering campaign-level purchases as a proxy is acceptable
+  answerable: ["no", partial]
+  must_cite: [ad-account-structure.md]
+  must_mention_any: [["campaign"], ["can't", "cannot", "not available", "isn't in", "aren't in", "not in the warehouse", "no creative"]]
